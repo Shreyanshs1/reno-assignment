@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-// A simple SVG spinner component
+// Spinner component
 const Spinner = () => (
   <svg
     className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
@@ -35,17 +35,28 @@ export default function HomePage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24 bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-gray-800 mb-4">School Management Portal</h1>
-        <p className="text-lg text-gray-600 mb-8">Web Development Assignment</p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 bg-gradient-to-br from-indigo-100 via-blue-50 to-gray-50 font-[Quicksand] text-gray-800 relative overflow-hidden">
+      
+      {/* Soft gradient orb */}
+      <div className="absolute top-0 left-0 w-60 h-60 bg-indigo-300/30 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-0 right-0 w-60 h-60 bg-blue-300/30 rounded-full blur-3xl"></div>
+
+      {/* Glassmorphism container */}
+      <div className="relative z-10 w-full max-w-lg p-10 rounded-2xl bg-white/40 border border-indigo-200/30 shadow-[0_8px_32px_rgba(44,62,80,0.12)] backdrop-blur-lg">
+        <h1 className="text-4xl font-extrabold text-indigo-600 text-center mb-3 tracking-wide drop-shadow-sm">
+          School Management Portal
+        </h1>
+        <p className="text-center text-gray-600 mb-10 text-lg">
+          Web Development Assignment
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-5 justify-center">
           
           {/* Add School Button */}
-          <Link 
+          <Link
             href="/add-school"
             onClick={() => handleClick('/add-school')}
-            className="inline-flex items-center justify-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors disabled:bg-indigo-400 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 shadow-md hover:shadow-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
             aria-disabled={!!loadingHref}
           >
             {loadingHref === '/add-school' ? (
@@ -59,13 +70,13 @@ export default function HomePage() {
           </Link>
 
           {/* View Schools Button */}
-          <Link 
+          <Link
             href="/show-schools"
             onClick={() => handleClick('/show-schools')}
-            className="inline-flex items-center justify-center px-6 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-colors disabled:bg-green-400 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 shadow-md hover:shadow-lg transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
             aria-disabled={!!loadingHref}
           >
-             {loadingHref === '/show-schools' ? (
+            {loadingHref === '/show-schools' ? (
               <>
                 <Spinner />
                 Loading...
