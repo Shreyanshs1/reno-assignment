@@ -1,48 +1,86 @@
-import Image from 'next/image';
+'use client';
 
-// This function fetches data directly from the database on the server.
-async function getSchools() {
-  // Use a dynamic import for the database connection
-  const { pool } = await import('@/lib/db');
-  
-  try {
-    const connection = await pool.getConnection();
-    const [rows] = await connection.query('SELECT name, address, city, image FROM schools ORDER BY id DESC');
-    connection.release();
-    return rows;
-  } catch (error) {
-    console.error('Failed to fetch schools:', error);
-    // In a real app, you'd want better error handling here.
-    return []; 
-  }
-}
+import { useState, useEffect } from 'react';
+import SchoolImage from './SchoolImage'; // <-- Import the new component
 
-export default async function ShowSchoolsPage() {
-  const schools = await getSchools();
+// A simple loading spinner component
+const Spinner = () => (
+    <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-indigo-500"></div>
+    </div>
+);
+
+export default function ShowSchoolsPage() {
+  const [allSchools, setAllSchools] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchSchools = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch('/api/schools');
+        if (!response.ok) {
+          throw new Error('Failed to fetch data');
+        }
+        const data = await response.json();
+        setAllSchools(data);
+        setError(null);
+      } catch (err) {
+        setError(err.message);
+        console.error("Fetch error:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchSchools();
+  }, []);
+
+  const filteredSchools = allSchools.filter(school =>
+    school.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <main className="bg-gray-50 min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">Our Schools</h1>
+        <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">Our Schools</h1>
+            
+            <div className="mt-4 max-w-md mx-auto">
+                <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search for a school..."
+                    className="w-full px-4 py-2 border border-gray-300 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900"
+                />
+            </div>
+        </div>
         
-        {schools.length === 0 ? (
-          <p className="text-center text-gray-500">No schools have been added yet.</p>
+        {isLoading ? (
+          <Spinner />
+        ) : error ? (
+            <p className="text-center text-red-500">Error: {error}</p>
+        ) : filteredSchools.length === 0 ? (
+          <p className="text-center text-gray-500">
+            {searchQuery ? 'No schools match your search.' : 'No schools have been added yet.'}
+          </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {schools.map((school) => (
+            {filteredSchools.map((school) => (
               <div key={school.id} className="bg-white rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition-transform duration-300">
                 <div className="relative w-full h-48">
-                  <Image
-                    src={school.image || '/placeholder.png'} // Use a placeholder if image is missing
+                  {/* Use the new SchoolImage component here */}
+                  <SchoolImage 
+                    src={school.image} 
                     alt={`Image of ${school.name}`}
-                    layout="fill"
-                    objectFit="cover"
-                    className="transition-opacity duration-300"
                   />
                 </div>
                 <div className="p-4">
-                  <h2 className="text-lg font-semibold text-gray-800 truncate">{school.name}</h2>
-                  <p className="text-sm text-gray-600 mt-1 truncate">{school.address}</p>
+                  <h2 className="text-lg font-semibold text-gray-800 truncate" title={school.name}>{school.name}</h2>
+                  <p className="text-sm text-gray-600 mt-1 truncate" title={school.address}>{school.address}</p>
                   <p className="text-sm text-gray-500 mt-1">{school.city}</p>
                 </div>
               </div>
